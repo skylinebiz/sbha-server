@@ -1,0 +1,21 @@
+services:
+  sbha:
+    build: .
+    restart: unless-stopped
+    environment:
+      SBHA_PUBLIC_URL: https://${SBHA_DOMAIN:?write SBHA_DOMAIN=... into .env}
+      SBHA_TRUST_PROXY: "yes"
+      SBHA_TELEGRAM_TOKEN: ${SBHA_TELEGRAM_TOKEN:-}
+    volumes: [sbha-data:/data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy: # gets and renews the certificate for https by itself
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${SBHA_DOMAIN} --to sbha:8080
+    ports: ["80:80", "443:443"]
+    volumes: [caddy-data:/data]
+volumes:
+  sbha-data:
+  caddy-data:

@@ -1,6 +1,5 @@
-target/
-data/
+/target
+/data
+.env
 *.db
 *.db-*
-.env
-*.log
